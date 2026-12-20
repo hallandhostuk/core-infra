@@ -1,0 +1,11 @@
+[Unit]
+Description=Restic hourly mail-data backup (Hall and Host)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Nice=10
+IOSchedulingClass=best-effort
+EnvironmentFile=/etc/hallandhost-mail/backup.env
+ExecStart=/opt/hallandhost-mail/backup/restic-backup-hourly.sh

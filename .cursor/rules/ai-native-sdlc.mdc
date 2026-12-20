@@ -1,0 +1,12 @@
+---
+description: AI-native SDLC gates and mail-infra hard rules
+alwaysApply: true
+---
+
+# SDLC
+
+- Follow `AGENTS.md` and `docs/SDLC.md`.
+- New work starts in `intent/`. No accepted spec and plan → no implementation unless the human waives the gate in this session.
+- Secrets stay in example files only.
+- Never `terraform apply` unless explicitly asked.
+- Keep `em.` / `news.` / apex sending identities separate.

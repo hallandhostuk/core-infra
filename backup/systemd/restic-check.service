@@ -1,0 +1,8 @@
+[Unit]
+Description=Restic repository check (R2 + B2)
+
+[Service]
+Type=oneshot
+Nice=15
+EnvironmentFile=/etc/hallandhost-mail/backup.env
+ExecStart=/opt/hallandhost-mail/backup/restic-check.sh

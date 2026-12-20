@@ -1,0 +1,41 @@
+# Shared / role mailboxes for hallandhost.co.uk
+# Terraform (envs/prod) is the apply path. This file is the human-readable source
+# of truth for operators and for a future second client (change the domain).
+
+domain: hallandhost.co.uk
+
+shared_mailboxes:
+  - local_part: enquiries
+    display: Enquiries
+    purpose: General event enquiries
+  - local_part: bookings
+    display: Bookings
+    purpose: Bookings and scheduling
+  - local_part: support
+    display: Support
+    purpose: Customer support
+  - local_part: accounts
+    display: Accounts
+    purpose: Invoices and finance
+  - local_part: hello
+    display: Hello
+    purpose: Public hello address
+  - local_part: postmaster
+    display: Postmaster
+    purpose: RFC 5321 postmaster (required)
+  - local_part: abuse
+    display: Abuse
+    purpose: RFC 2142 abuse reports
+  - local_part: dmarc
+    display: DMARC
+    purpose: DMARC aggregate / forensic reports
+  - local_part: privacy
+    display: Privacy
+    purpose: UK GDPR data-subject requests
+
+# Role addresses above are mailboxes, not aliases.
+# Add aliases here when needed, e.g. info -> enquiries.
+aliases: []
+
+# Staff accounts are added per person later. Do not put passwords in this file.
+staff_accounts: []

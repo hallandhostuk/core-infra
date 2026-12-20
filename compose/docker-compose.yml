@@ -1,0 +1,137 @@
+# Hall and Host mail stack — tuned for 4 GB RAM VPS.
+# Copy .env.example to .env and pin image tags before first start.
+#
+# Memory budget (approx):
+#   OS + Docker + fail2ban     ~700–900 MiB
+#   Stalwart                   1536 MiB limit
+#   Bulwark                     384 MiB limit
+#   Caddy                       128 MiB limit
+#   restic (hourly spike)       ~200–400 MiB
+#   swap                        2 GiB (see scripts/bootstrap.sh)
+# If RSS stays high, move to VPS-2 (more RAM) rather than raising limits blindly.
+
+name: hallandhost-mail
+
+services:
+  stalwart:
+    image: ${STALWART_IMAGE}
+    restart: unless-stopped
+    hostname: ${MAIL_HOSTNAME}
+    mem_limit: 1536m
+    mem_reservation: 768m
+    cpus: 1.50
+    pids_limit: 512
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ}
+      # TODO: confirm current Stalwart container env vars for admin bootstrap.
+      STALWART_ADMIN_USER: ${STALWART_ADMIN_USER}
+      STALWART_ADMIN_SECRET: ${STALWART_ADMIN_SECRET}
+    volumes:
+      - stalwart_data:/opt/stalwart
+      # Persist generated DKIM keys with mail data; also copy into restic paths.
+    ports:
+      - "25:25"     # SMTP inbound
+      - "465:465"   # submissions (implicit TLS)
+      - "587:587"   # submission
+      - "993:993"   # IMAPS
+      # 443/JMAP/admin are published by Caddy only
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz/live"]
+      # TODO: confirm the current Stalwart health endpoint. Fallback: nc -z 127.0.0.1 25
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    networks:
+      - mail
+
+  bulwark:
+    image: ${BULWARK_IMAGE}
+    restart: unless-stopped
+    mem_limit: 384m
+    mem_reservation: 128m
+    cpus: 0.50
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ}
+      # TODO: confirm Bulwark env for Stalwart JMAP URL and OAuth/OIDC.
+      JMAP_SERVER_URL: https://${MAIL_HOSTNAME}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    depends_on:
+      stalwart:
+        condition: service_started
+    networks:
+      - mail
+
+  caddy:
+    image: ${CADDY_IMAGE}
+    restart: unless-stopped
+    mem_limit: 128m
+    mem_reservation: 64m
+    cpus: 0.25
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME}
+      WEBMAIL_HOSTNAME: ${WEBMAIL_HOSTNAME}
+      ADMIN_HOSTNAME: ${ADMIN_HOSTNAME}
+      MTA_STS_HOSTNAME: ${MTA_STS_HOSTNAME}
+      ADMIN_ALLOW_CIDRS: ${ADMIN_ALLOW_CIDRS}
+      ADMIN_BASIC_AUTH_USER: ${ADMIN_BASIC_AUTH_USER}
+      ADMIN_BASIC_AUTH_HASH: ${ADMIN_BASIC_AUTH_HASH}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "caddy", "version"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    depends_on:
+      - stalwart
+      - bulwark
+    networks:
+      - mail
+
+volumes:
+  stalwart_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  mail:
+    driver: bridge

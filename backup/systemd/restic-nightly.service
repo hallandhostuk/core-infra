@@ -1,0 +1,10 @@
+[Unit]
+Description=Restic nightly config + mail backup (Hall and Host)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+Nice=10
+EnvironmentFile=/etc/hallandhost-mail/backup.env
+ExecStart=/opt/hallandhost-mail/backup/restic-backup-nightly.sh

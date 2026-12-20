@@ -1,0 +1,29 @@
+# Copy to terraform.tfvars (gitignored). Fill from OVH panel, Brevo, Stalwart, password manager.
+
+client_id               = "hallandhost"
+domain                  = "hallandhost.co.uk"
+ovh_zone                = "hallandhost.co.uk"
+transactional_subdomain = "em"
+marketing_subdomain     = "news"
+mail_hostname           = "mail.hallandhost.co.uk"
+webmail_hostname        = "webmail.hallandhost.co.uk"
+admin_hostname          = "admin.hallandhost.co.uk"
+dmarc_rua               = "mailto:dmarc@hallandhost.co.uk"
+
+vps_service_name = "REPLACE_WITH_OVH_VPS_SERVICE_NAME"
+ipv4             = "REPLACE_WITH_STATIC_IPV4"
+admin_ssh_cidrs  = ["REPLACE_WITH_OFFICE_OR_VPN_CIDR"]
+
+stalwart_endpoint = "https://mail.hallandhost.co.uk"
+stalwart_username = "REPLACE_WITH_STALWART_ADMIN_USER"
+# Export TF_VAR_stalwart_password from the password manager; do not write it here.
+
+brevo_em_dkim_host    = "REPLACE_WITH_BREVO_EM_DKIM_HOST"
+brevo_em_dkim_value   = "REPLACE_WITH_BREVO_EM_DKIM_VALUE"
+brevo_news_dkim_host  = "REPLACE_WITH_BREVO_NEWS_DKIM_HOST"
+brevo_news_dkim_value = "REPLACE_WITH_BREVO_NEWS_DKIM_VALUE"
+brevo_spf_include     = "include:spf.brevo.com"
+
+stalwart_dkim_selector = "mail"
+stalwart_dkim_txt      = "REPLACE_WITH_STALWART_DKIM_PUBLIC_TXT"
+mta_sts_id             = "20261220"

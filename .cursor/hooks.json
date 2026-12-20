@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": ".cursor/hooks/block-prod-apply.sh",
+        "matcher": "terraform\\s+(apply|destroy)|tofu\\s+(apply|destroy)",
+        "failClosed": true
+      }
+    ]
+  }
+}

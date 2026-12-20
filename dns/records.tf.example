@@ -1,0 +1,24 @@
+# Review copy of DNS intent. Apply from terraform/envs/prod, not from this file.
+# Zone: hallandhost.co.uk
+#
+# mail                  A     <VPS_IPV4>
+# webmail               A     <VPS_IPV4>
+# admin                 A     <VPS_IPV4>
+# mta-sts               A     <VPS_IPV4>
+# @                     MX    10 mail.hallandhost.co.uk.
+# @                     TXT   v=spf1 ip4:<VPS_IPV4> include:spf.brevo.com -all
+# mail._domainkey       TXT   <STALWART_DKIM_PUBLIC>          # selector TODO: confirm
+# _dmarc                TXT   v=DMARC1; p=none; rua=mailto:dmarc@hallandhost.co.uk; ...
+# autoconfig            CNAME mail.hallandhost.co.uk.
+# autodiscover          CNAME mail.hallandhost.co.uk.
+# _mta-sts              TXT   v=STSv1; id=<POLICY_ID>
+# _smtp._tls            TXT   v=TLSRPTv1; rua=mailto:dmarc@hallandhost.co.uk
+# em                    TXT   v=spf1 include:spf.brevo.com -all
+# <brevo-em-dkim-host>  TXT   <BREVO_EM_DKIM>
+# _dmarc.em             TXT   v=DMARC1; p=none; rua=mailto:dmarc@hallandhost.co.uk
+# news                  TXT   v=spf1 include:spf.brevo.com -all
+# <brevo-news-dkim-host> TXT  <BREVO_NEWS_DKIM>
+# _dmarc.news           TXT   v=DMARC1; p=none; rua=mailto:dmarc@hallandhost.co.uk
+# @                     CAA   0 issue "letsencrypt.org"
+#
+# Do not invent DKIM values. Copy them from Stalwart and the Brevo domain authentication screens.

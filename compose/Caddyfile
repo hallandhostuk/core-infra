@@ -1,0 +1,95 @@
+{
+	email {$ACME_EMAIL}
+	# TODO: confirm Caddy global options you need (acme_ca staging during dry-run).
+}
+
+# Mail / JMAP / Stalwart HTTPS
+{$MAIL_HOSTNAME} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+
+	# Restrict Stalwart admin UI. Adjust path after confirming current admin URL.
+	# TODO: verify Stalwart admin path (often /admin or a dedicated listener).
+	@admin path /admin* /api*
+	handle @admin {
+		@allowed remote_ip {$ADMIN_ALLOW_CIDRS}
+		handle @allowed {
+			reverse_proxy stalwart:8080
+		}
+		handle {
+			basic_auth {
+				{$ADMIN_BASIC_AUTH_USER} {$ADMIN_BASIC_AUTH_HASH}
+			}
+			reverse_proxy stalwart:8080
+		}
+	}
+
+	handle {
+		reverse_proxy stalwart:8080
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Bulwark webmail
+{$WEBMAIL_HOSTNAME} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+	}
+
+	reverse_proxy bulwark:3000
+	# TODO: confirm Bulwark container listen port.
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# Optional dedicated admin hostname (same restrictions)
+{$ADMIN_HOSTNAME} {
+	@allowed remote_ip {$ADMIN_ALLOW_CIDRS}
+	handle @allowed {
+		reverse_proxy stalwart:8080
+	}
+	handle {
+		basic_auth {
+			{$ADMIN_BASIC_AUTH_USER} {$ADMIN_BASIC_AUTH_HASH}
+		}
+		reverse_proxy stalwart:8080
+	}
+}
+
+# MTA-STS policy
+{$MTA_STS_HOSTNAME} {
+	header Content-Type text/plain
+	respond /.well-known/mta-sts.txt 200 {
+		body "version: STSv1
+mode: testing
+mx: mail.hallandhost.co.uk
+max_age: 86400
+"
+	}
+	# Start in mode: testing. Switch to enforce after TLS-RPT is clean.
+	# Bump terraform mta_sts_id when this policy changes.
+}
+
+# Autoconfig (minimal). TODO: serve Stalwart/Mozilla autoconfig XML if required by clients.
+autoconfig.hallandhost.co.uk {
+	redir https://{$MAIL_HOSTNAME}{uri}
+}
+
+autodiscover.hallandhost.co.uk {
+	redir https://{$MAIL_HOSTNAME}{uri}
+}
