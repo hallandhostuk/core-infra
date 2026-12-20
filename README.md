@@ -12,6 +12,122 @@ This repository (`core-infra` / `hallandhost-mail-infra`) replaces Google Worksp
 
 ONLYOFFICE Cloud is **external**. It is documented, not deployed here.
 
+## Architecture
+
+Full write-up: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Published site: [`docs/GITHUB-PAGES.md`](docs/GITHUB-PAGES.md).
+
+### System context
+
+```mermaid
+flowchart TB
+  subgraph people [People]
+    Staff[Staff]
+    Public[Customers and suppliers]
+  end
+
+  subgraph edge [hallandhost.co.uk]
+    DNS[OVH DNS]
+    MX["MX mail.hallandhost.co.uk"]
+  end
+
+  subgraph vps [OVHcloud VPS Ubuntu LTS]
+    FW[OVH network firewall and UFW]
+    Caddy[Caddy automatic TLS]
+    Stalwart[Stalwart Mail]
+    Bulwark[Bulwark webmail]
+    Restic[Restic timers]
+  end
+
+  subgraph send [Sending identities]
+    Apex["hallandhost.co.uk human mail"]
+    Em["em.hallandhost.co.uk transactional"]
+    News["news.hallandhost.co.uk marketing"]
+  end
+
+  Brevo[Brevo]
+  R2[Cloudflare R2]
+  B2[Backblaze B2]
+  OO[ONLYOFFICE Cloud external]
+
+  Public -->|SMTP| MX
+  Staff -->|IMAPS 993 submission 587/465| FW
+  Staff -->|HTTPS webmail| Caddy
+  DNS --> MX
+  MX --> FW
+  FW --> Stalwart
+  FW --> Caddy
+  Caddy --> Stalwart
+  Caddy --> Bulwark
+  Bulwark -->|JMAP| Stalwart
+  Stalwart --> Apex
+  Apex -->|relay 587| Brevo
+  Em --> Brevo
+  News --> Brevo
+  Stalwart --> Restic
+  Restic --> R2
+  Restic --> B2
+  OO -.->|must not send as apex| Em
+```
+
+### Inbound mail
+
+```mermaid
+sequenceDiagram
+  participant Remote as Other mail server
+  participant DNS as OVH DNS
+  participant FW as Firewall
+  participant SW as Stalwart
+  participant Box as Shared or staff mailbox
+
+  Remote->>DNS: MX lookup hallandhost.co.uk
+  DNS-->>Remote: mail.hallandhost.co.uk
+  Remote->>FW: TCP 25
+  FW->>SW: SMTP inbound
+  SW->>SW: SPF DKIM DMARC checks
+  SW->>Box: Deliver
+```
+
+### Outbound identities
+
+```mermaid
+flowchart TB
+  Human[Staff or shared mailbox]
+  App[Booking or app notification]
+  Campaign[Marketing send]
+  SW[Stalwart]
+  Brevo[Brevo]
+  Dest[Recipient MX]
+
+  Human -->|From hallandhost.co.uk| SW
+  SW -->|smtp-relay.brevo.com:587| Brevo
+  App -->|From em.hallandhost.co.uk| Brevo
+  Campaign -->|From news.hallandhost.co.uk| Brevo
+  Brevo --> Dest
+```
+
+### Backups
+
+```mermaid
+flowchart LR
+  SW[Stalwart volume]
+  Cfg[Compose Caddy DKIM config]
+  Pause[Brief pause or vendor snapshot]
+  Restic[Restic encrypt]
+  R2[R2 primary]
+  B2[B2 secondary]
+  NewVPS[New VPS]
+  Restore[restore.sh]
+
+  SW --> Pause
+  Pause --> Restic
+  Cfg --> Restic
+  Restic --> R2
+  Restic --> B2
+  R2 --> Restore
+  B2 --> Restore
+  Restore --> NewVPS
+```
+
 ## Layout
 
 | Path | Purpose |
@@ -22,6 +138,7 @@ ONLYOFFICE Cloud is **external**. It is documented, not deployed here.
 | `backup/` | Restic scripts, systemd units, restore drill |
 | `mail-config/` | Shared mailboxes and aliases as code |
 | `docs/` | Architecture, runbook, go-live, compliance, deliverability |
+| `site/` | Static GitHub Pages front door |
 | `scripts/` | VPS bootstrap and DNS/port checks |
 | `agents/` | Design-only (no agent code yet) |
 | `intent/` | AI-native SDLC artifacts (`intent.md`, `spec.md`, `plan.md`) |

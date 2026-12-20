@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mail platform · Hall &amp; Host</title>
+  <meta name="description" content="How Hall & Host runs company mail: self-hosted Stalwart on OVHcloud, Caddy, Bulwark, Brevo relay, and encrypted restic backups.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/site.css?v=4">
+</head>
+<body data-page="overview">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">Hall <span class="amp">&amp;</span> Host<small>Core infra</small></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html" data-page="overview">Overview</a>
+        <a href="architecture.html" data-page="architecture">Architecture</a>
+        <a href="flows.html" data-page="flows">Mail flows</a>
+        <a href="operations.html" data-page="operations">Operations</a>
+        <a href="docs.html" data-page="docs">Documents</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Mail platform</p>
+          <h1>Every mailbox. <em>One platform</em> we own.</h1>
+          <p class="lede">Hall &amp; Host company mail runs on self-hosted Stalwart in OVHcloud, with Bulwark webmail behind Caddy, Brevo for relay and app or campaign sending, and encrypted backups in two clouds.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="architecture.html">Explore the architecture →</a>
+            <a class="btn btn-ghost" href="https://github.com/hallandhostuk/core-infra">View repository</a>
+          </div>
+          <p class="status">Pre-production · specification under review</p>
+        </div>
+
+        <div class="iso" aria-label="Layered view of the mail stack">
+          <div class="iso-stage" aria-hidden="true">
+            <div class="iso-tower">
+              <div class="slab" data-l="1"></div>
+              <div class="slab" data-l="2"></div>
+              <div class="slab" data-l="3"></div>
+              <div class="slab" data-l="4"></div>
+              <div class="slab" data-l="5"></div>
+            </div>
+          </div>
+          <ol class="iso-legend">
+            <li data-l="5"><span class="n">05</span><div><strong>People and mail servers</strong><span>SMTP · IMAP · HTTPS</span></div></li>
+            <li data-l="4"><span class="n">04</span><div><strong>OVH DNS and firewall</strong><span>MX, PTR, allow-list</span></div></li>
+            <li data-l="3"><span class="n">03</span><div><strong>Caddy TLS edge</strong><span>mail · webmail · admin · mta-sts</span></div></li>
+            <li data-l="2"><span class="n">02</span><div><strong>Stalwart and Bulwark</strong><span>Mail store, JMAP, CalDAV</span></div></li>
+            <li data-l="1"><span class="n">01</span><div><strong>Brevo and restic</strong><span>Relay, em. and news., R2 and B2</span></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap reveal">
+      <div class="stats">
+        <div class="stat"><b>1</b><span>OVH VPS, 4 GB</span></div>
+        <div class="stat"><b>3</b><span>Sending identities</span></div>
+        <div class="stat"><b>7</b><span>Allowed ports</span></div>
+        <div class="stat"><b>2</b><span>Backup clouds</span></div>
+        <div class="stat"><b>0</b><span>Secrets in Git</span></div>
+      </div>
+    </div>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2>From DNS record to <em>delivered</em> mail</h2>
+        <p>Four stages, each defined in code and checked before MX cutover.</p>
+      </div>
+      <div class="grid grid-4 steps">
+        <article class="card step reveal">
+          <span class="num">01</span>
+          <h3>Provision</h3>
+          <p>Terraform manages OVH DNS and the VPS. The firewall opens only mail and HTTPS ports.</p>
+        </article>
+        <article class="card step reveal">
+          <span class="num">02</span>
+          <h3>Run</h3>
+          <p>Docker Compose runs Stalwart, Bulwark and Caddy with memory limits sized for 4 GB.</p>
+        </article>
+        <article class="card step reveal">
+          <span class="num">03</span>
+          <h3>Authenticate</h3>
+          <p>SPF, DKIM, DMARC, MTA-STS and a PTR record that matches <code>mail.</code></p>
+        </article>
+        <article class="card step reveal">
+          <span class="num">04</span>
+          <h3>Protect</h3>
+          <p>Restic encrypts mail hourly and config nightly to Cloudflare R2 and Backblaze B2.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Sending identities</p>
+        <h2>Three domains, <em>kept apart</em></h2>
+        <p>Campaign reputation never touches the domain staff and customers reply to.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card identity reveal">
+          <span class="tag">People</span>
+          <h3><code>hallandhost.co.uk</code></h3>
+          <p>Staff and shared mailboxes. Stalwart signs with DKIM and relays outbound through Brevo.</p>
+        </article>
+        <article class="card identity em reveal">
+          <span class="tag">Product</span>
+          <h3><code>em.hallandhost.co.uk</code></h3>
+          <p>Booking confirmations, quotes and account email from the marketplace apps.</p>
+        </article>
+        <article class="card identity news reveal">
+          <span class="tag">Marketing</span>
+          <h3><code>news.hallandhost.co.uk</code></h3>
+          <p>Newsletters and campaigns. Marketing never sends from the main domain.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">System context</p>
+        <h2>The whole platform on one page</h2>
+      </div>
+      <div class="diagram reveal">
+        <pre class="mermaid">
+          flowchart TB
+            Staff[Staff] -->|993 / 587 / 443| FW[Firewall]
+            Public[Other mail servers] -->|MX TCP 25| FW
+            FW --> SW[Stalwart]
+            FW --> Caddy[Caddy]
+            Caddy --> SW
+            Caddy --> BW[Bulwark]
+            BW -->|JMAP| SW
+            SW -->|relay 587| Brevo[Brevo]
+            Apps[Apps] -->|em.| Brevo
+            Mkt[Campaigns] -->|news.| Brevo
+            SW --> Restic[Restic]
+            Restic --> R2[Cloudflare R2]
+            Restic --> B2[Backblaze B2]
+        </pre>
+      </div>
+      <p class="caption">Source of truth: <code>docs/ARCHITECTURE.md</code>.</p>
+    </section>
+
+    <div class="wrap">
+      <div class="cta reveal">
+        <div>
+          <p class="eyebrow">Operating the platform</p>
+          <h2>Backups, rebuilds and go-live checks</h2>
+        </div>
+        <a class="btn btn-primary" href="operations.html">Read operations →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <a class="wordmark" href="https://hallandhost.co.uk">Hall <span class="amp">&amp;</span> Host</a>
+        <div>© 2026 Hall &amp; Host · Trading name of Hall and Host Limited · UK event marketplace</div>
+      </div>
+      <div class="foot-links">
+        <a href="https://hallandhost.co.uk">hallandhost.co.uk</a>
+        <a href="https://github.com/hallandhostuk/core-infra">Repository</a>
+        <a href="mailto:hello@hallandhost.co.uk">hello@hallandhost.co.uk</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/site.js?v=4"></script>
+</body>
+</html>

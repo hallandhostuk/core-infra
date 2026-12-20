@@ -8,6 +8,7 @@
 | [COMPLIANCE.md](./COMPLIANCE.md) | UK GDPR, PECR, DPA, sub-processors, retention |
 | [DELIVERABILITY.md](./DELIVERABILITY.md) | SPF/DKIM/DMARC, Brevo, port 25, reputation |
 | [SDLC.md](./SDLC.md) | AI-native SDLC loop, artifact homes, current changes |
+| [GITHUB-PAGES.md](./GITHUB-PAGES.md) | Publish the static docs site |
 
 ## Password manager
 

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture · Hall &amp; Host mail platform</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="assets/site.css?v=4">
+</head>
+<body data-page="architecture">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">Hall <span class="amp">&amp;</span> Host<small>Core infra</small></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html" data-page="overview">Overview</a>
+        <a href="architecture.html" data-page="architecture">Architecture</a>
+        <a href="flows.html" data-page="flows">Mail flows</a>
+        <a href="operations.html" data-page="operations">Operations</a>
+        <a href="docs.html" data-page="docs">Documents</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero wrap">
+      <p class="eyebrow">Architecture</p>
+      <h1>One server. <em>Clear</em> boundaries.</h1>
+      <p class="lede">A single OVHcloud VPS behind a tight firewall, HTTPS only through Caddy, and three sending identities that never share reputation.</p>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Components</p>
+        <h2>Who does what</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal"><span class="tag">Mail server</span><h3>Stalwart</h3><p>MX, submission, IMAP, JMAP, CalDAV and CardDAV, admin console, apex DKIM signing.</p></article>
+        <article class="card reveal"><span class="tag">Edge</span><h3>Caddy</h3><p>Automatic TLS for <code>mail.</code>, <code>webmail.</code>, <code>admin.</code> and <code>mta-sts.</code></p></article>
+        <article class="card reveal"><span class="tag">Webmail</span><h3>Bulwark</h3><p>Browser mail client that talks to Stalwart over JMAP.</p></article>
+        <article class="card reveal"><span class="tag">Delivery</span><h3>Brevo</h3><p>Relay for staff mail, and the only sender for <code>em.</code> and <code>news.</code></p></article>
+        <article class="card reveal"><span class="tag">Backups</span><h3>Restic</h3><p>Hourly mail, nightly config, weekly integrity check, to R2 and B2.</p></article>
+        <article class="card reveal"><span class="tag">Code</span><h3>Terraform</h3><p>DNS, VPS inventory, and Stalwart objects once the provider is verified.</p></article>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Network</p>
+        <h2>Firewall allow-list</h2>
+        <p>Everything else is dropped. SSH is limited to admin addresses.</p>
+      </div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead><tr><th>Port</th><th>Purpose</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>22</td><td>SSH</td><td>Admin CIDRs only</td></tr>
+            <tr><td>25</td><td>SMTP inbound</td><td>Any</td></tr>
+            <tr><td>80 / 443</td><td>ACME and HTTPS</td><td>Any</td></tr>
+            <tr><td>465 / 587</td><td>Submission</td><td>Any, authentication required</td></tr>
+            <tr><td>993</td><td>IMAPS</td><td>Any, authentication required</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">DNS</p>
+        <h2>Authentication records</h2>
+        <p>DMARC starts at <code>p=none</code> and tightens once reports are clean.</p>
+      </div>
+      <div class="diagram reveal">
+        <pre class="mermaid">
+          flowchart LR
+            Apex[hallandhost.co.uk] --> MX[MX mail]
+            Apex --> SPF[SPF]
+            Apex --> DKIM[Stalwart DKIM]
+            Apex --> DMARC[DMARC p=none]
+            Em[em.] --> EmAuth[Brevo SPF and DKIM]
+            News[news.] --> NewsAuth[Brevo SPF and DKIM]
+            Mail[mail.] --> PTR[PTR matches A]
+        </pre>
+      </div>
+      <p class="caption">Source of truth: <code>docs/ARCHITECTURE.md</code> and <code>terraform/</code>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <a class="wordmark" href="https://hallandhost.co.uk">Hall <span class="amp">&amp;</span> Host</a>
+        <div>© 2026 Hall &amp; Host · Trading name of Hall and Host Limited · UK event marketplace</div>
+      </div>
+      <div class="foot-links">
+        <a href="https://hallandhost.co.uk">hallandhost.co.uk</a>
+        <a href="https://github.com/hallandhostuk/core-infra">Repository</a>
+        <a href="mailto:hello@hallandhost.co.uk">hello@hallandhost.co.uk</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/site.js?v=4"></script>
+</body>
+</html>

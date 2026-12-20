@@ -31,6 +31,7 @@ This project uses Anthropic’s [AI-native SDLC playbook](https://claude.com/res
 | `intent/2026-12-20-mail-platform/` | accepted | ready for review | scaffold recorded; apply not authorised |
 | `intent/2026-12-20-mail-agents/` | accepted for design | ready for review | not started (design only) |
 | `intent/2026-12-20-go-live/` | draft | — | — |
+| `intent/2026-12-20-docs-site/` | accepted | accepted | accepted |
 
 ## What this install does not do
 

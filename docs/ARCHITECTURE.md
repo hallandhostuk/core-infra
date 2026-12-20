@@ -1,49 +1,163 @@
 # Architecture
 
-## Diagram
+Hall and Host mail on one OVH VPS: Stalwart stores and routes company mail, Caddy terminates HTTPS, Bulwark is the browser client, Brevo carries relayed human mail plus `em.` and `news.`, restic copies encrypted snapshots to R2 and B2.
+
+## System context
 
 ```mermaid
 flowchart TB
-  subgraph internet [Internet]
-    Clients[Staff mail clients]
-    Browsers[Browsers]
-    OtherMX[Other mail servers]
-    Brevo[Brevo SMTP and API]
+  subgraph people [People]
+    Staff[Staff]
+    Public[Customers and suppliers]
   end
 
-  subgraph ovh [OVHcloud VPS-1 Ubuntu LTS]
-    UFW[UFW plus OVH network firewall]
-    Caddy[Caddy TLS]
+  subgraph edge [hallandhost.co.uk]
+    DNS[OVH DNS]
+    MX["MX mail.hallandhost.co.uk"]
+  end
+
+  subgraph vps [OVHcloud VPS Ubuntu LTS]
+    FW[OVH network firewall and UFW]
+    Caddy[Caddy automatic TLS]
     Stalwart[Stalwart Mail]
     Bulwark[Bulwark webmail]
     Restic[Restic timers]
   end
 
-  subgraph dns [OVH DNS hallandhost.co.uk]
-    MX[MX mail.hallandhost.co.uk]
-    Auth[SPF DKIM DMARC MTA-STS TLS-RPT]
+  subgraph send [Sending identities]
+    Apex["hallandhost.co.uk human mail"]
+    Em["em.hallandhost.co.uk transactional"]
+    News["news.hallandhost.co.uk marketing"]
   end
 
-  subgraph backups [Encrypted backups]
-    R2[Cloudflare R2 primary]
-    B2[Backblaze B2 secondary]
-  end
+  Brevo[Brevo]
+  R2[Cloudflare R2]
+  B2[Backblaze B2]
+  OO[ONLYOFFICE Cloud external]
 
-  OtherMX -->|TCP 25| UFW
-  Clients -->|587 465 993| UFW
-  Browsers -->|443| UFW
-  UFW --> Caddy
-  UFW --> Stalwart
+  Public -->|SMTP| MX
+  Staff -->|IMAPS 993 submission 587/465| FW
+  Staff -->|HTTPS webmail| Caddy
+  DNS --> MX
+  MX --> FW
+  FW --> Stalwart
+  FW --> Caddy
   Caddy --> Stalwart
   Caddy --> Bulwark
-  Bulwark -->|JMAP HTTPS| Stalwart
-  Stalwart -->|relay 587| Brevo
-  Brevo -->|em and news subdomains| OtherMX
+  Bulwark -->|JMAP| Stalwart
+  Stalwart --> Apex
+  Apex -->|relay 587| Brevo
+  Em --> Brevo
+  News --> Brevo
   Stalwart --> Restic
   Restic --> R2
   Restic --> B2
-  MX --> Stalwart
+  OO -.->|must not send as apex| Em
 ```
+
+## Inbound mail
+
+```mermaid
+sequenceDiagram
+  participant Remote as Other mail server
+  participant DNS as OVH DNS
+  participant FW as Firewall
+  participant SW as Stalwart
+  participant Box as Shared or staff mailbox
+
+  Remote->>DNS: MX lookup hallandhost.co.uk
+  DNS-->>Remote: mail.hallandhost.co.uk
+  Remote->>FW: TCP 25
+  FW->>SW: SMTP inbound
+  SW->>SW: SPF DKIM DMARC checks
+  SW->>Box: Deliver
+```
+
+## Staff access
+
+```mermaid
+flowchart LR
+  Phone[Phone or desktop client]
+  Browser[Browser]
+  Caddy[Caddy :443]
+  SW[Stalwart]
+  BW[Bulwark]
+
+  Phone -->|993 IMAPS| SW
+  Phone -->|587 or 465 submission| SW
+  Browser -->|webmail.hallandhost.co.uk| Caddy
+  Browser -->|mail.hallandhost.co.uk JMAP| Caddy
+  Caddy --> BW
+  Caddy --> SW
+  BW -->|JMAP| SW
+```
+
+Admin UI is on the Stalwart HTTPS path and is limited by IP allow-list and/or Caddy basic auth. Port 8080 is not published on the host.
+
+## Outbound identities
+
+```mermaid
+flowchart TB
+  Human[Staff or shared mailbox]
+  App[Booking or app notification]
+  Campaign[Marketing send]
+  SW[Stalwart]
+  Brevo[Brevo]
+  Dest[Recipient MX]
+
+  Human -->|From hallandhost.co.uk| SW
+  SW -->|smtp-relay.brevo.com:587| Brevo
+  App -->|From em.hallandhost.co.uk| Brevo
+  Campaign -->|From news.hallandhost.co.uk| Brevo
+  Brevo --> Dest
+```
+
+Marketing never uses the apex From address. A complaint spike on `news.` must not burn `hallandhost.co.uk`.
+
+## DNS authentication
+
+```mermaid
+flowchart LR
+  Apex[hallandhost.co.uk]
+  Mail[mail.hallandhost.co.uk]
+  Em[em.hallandhost.co.uk]
+  News[news.hallandhost.co.uk]
+
+  Apex --> MX[MX to mail]
+  Apex --> SPF1[SPF ip4 plus Brevo]
+  Apex --> DKIM1[Stalwart DKIM]
+  Apex --> DMARC1["DMARC p=none rua=dmarc@"]
+  Mail --> PTR[PTR matches A]
+  Em --> SPF2[SPF Brevo]
+  Em --> DKIM2[Brevo DKIM]
+  News --> SPF3[SPF Brevo]
+  News --> DKIM3[Brevo DKIM]
+```
+
+## Backups and rebuild
+
+```mermaid
+flowchart LR
+  SW[Stalwart volume]
+  Cfg[Compose Caddy DKIM config]
+  Pause[Brief pause or vendor snapshot]
+  Restic[Restic encrypt]
+  R2[R2 primary]
+  B2[B2 secondary]
+  NewVPS[New VPS]
+  Restore[restore.sh]
+
+  SW --> Pause
+  Pause --> Restic
+  Cfg --> Restic
+  Restic --> R2
+  Restic --> B2
+  R2 --> Restore
+  B2 --> Restore
+  Restore --> NewVPS
+```
+
+Hourly mail snapshots, nightly config, weekly `restic check`. Full rebuild: `docs/RUNBOOK.md`.
 
 ## Roles
 
@@ -85,3 +199,5 @@ See `compose/docker-compose.yml` comments. Swap is 2 GiB. Upgrade path: OVH **VP
 - Campaigns → Brevo → `news.hallandhost.co.uk`
 
 Marketing must never use the apex domain as the From: address.
+
+Published docs site: see [GITHUB-PAGES.md](./GITHUB-PAGES.md).
