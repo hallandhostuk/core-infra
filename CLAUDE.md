@@ -1,6 +1,6 @@
 # hallandhost-mail-infra
 
-Self-hosted mail IaC for Hall and Host (`hallandhost.co.uk`). Follow `AGENTS.md` and `docs/SDLC.md`.
+This repository holds the public help site and the earlier OVH design. Live mail for `hallandhost.com` is deployed from `hallandhost-mail`. Do not apply the Terraform, Compose or restic files here to the live Bluehost server. Follow `AGENTS.md`, `README.md` and `docs/ARCHITECTURE.md`.
 
 ## Commands
 

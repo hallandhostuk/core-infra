@@ -2,107 +2,11 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mail flows · Hall &amp; Host mail platform</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=4">
+  <meta http-equiv="refresh" content="0; url=architecture.html">
+  <link rel="canonical" href="architecture.html">
+  <title>How it works · Hall &amp; Host</title>
 </head>
-<body data-page="flows">
-  <header class="site-header">
-    <div class="wrap">
-      <a class="wordmark" href="index.html">Hall <span class="amp">&amp;</span> Host<small>Core infra</small></a>
-      <nav class="nav" aria-label="Primary">
-        <a href="index.html" data-page="overview">Overview</a>
-        <a href="architecture.html" data-page="architecture">Architecture</a>
-        <a href="flows.html" data-page="flows">Mail flows</a>
-        <a href="operations.html" data-page="operations">Operations</a>
-        <a href="docs.html" data-page="docs">Documents</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="page-hero wrap">
-      <p class="eyebrow">Mail flows</p>
-      <h1>How a message <em>moves</em></h1>
-      <p class="lede">Inbound delivery, staff access, and the three outbound identities.</p>
-    </section>
-
-    <section class="section wrap">
-      <div class="section-head reveal">
-        <p class="eyebrow">01 · Inbound</p>
-        <h2>Arriving mail</h2>
-        <p>Remote servers look up MX, connect on port 25, and Stalwart checks SPF, DKIM and DMARC before filing.</p>
-      </div>
-      <div class="diagram reveal">
-        <pre class="mermaid">
-          flowchart LR
-            Remote[Other mail server] --> DNS[OVH DNS]
-            DNS --> MX[mail.hallandhost.co.uk]
-            MX --> SW[Stalwart TCP 25]
-            SW --> Check[SPF DKIM DMARC]
-            Check --> Box[Mailbox]
-        </pre>
-      </div>
-    </section>
-
-    <section class="section wrap">
-      <div class="section-head reveal">
-        <p class="eyebrow">02 · Staff access</p>
-        <h2>Desktop, phone and browser</h2>
-        <p>Mail apps connect to Stalwart directly. Browsers go through Caddy to Bulwark.</p>
-      </div>
-      <div class="diagram reveal">
-        <pre class="mermaid">
-          flowchart LR
-            Client[Mail client] -->|993 / 587 / 465| SW[Stalwart]
-            Browser[Browser] --> Caddy[Caddy]
-            Caddy --> BW[Bulwark]
-            Caddy --> SW
-            BW -->|JMAP| SW
-        </pre>
-      </div>
-    </section>
-
-    <section class="section wrap">
-      <div class="section-head reveal">
-        <p class="eyebrow">03 · Outbound</p>
-        <h2>Three identities, one relay</h2>
-        <p>Every outbound message leaves through Brevo, under the identity that matches its purpose.</p>
-      </div>
-      <div class="diagram reveal">
-        <pre class="mermaid">
-          flowchart TB
-            Human[Staff mail] --> SW[Stalwart]
-            SW -->|relay 587| Brevo[Brevo]
-            App[App mail] -->|em.| Brevo
-            Campaign[Marketing] -->|news.| Brevo
-            Brevo --> Dest[Recipient]
-        </pre>
-      </div>
-      <div class="callout reveal" style="margin-top:1.2rem">
-        <b>Rule</b>
-        <p>Marketing never uses the <code>hallandhost.co.uk</code> From address. Campaigns send as <code>news.</code> only.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="wrap">
-      <div>
-        <a class="wordmark" href="https://hallandhost.co.uk">Hall <span class="amp">&amp;</span> Host</a>
-        <div>© 2026 Hall &amp; Host · Trading name of Hall and Host Limited · UK event marketplace</div>
-      </div>
-      <div class="foot-links">
-        <a href="https://hallandhost.co.uk">hallandhost.co.uk</a>
-        <a href="https://github.com/hallandhostuk/core-infra">Repository</a>
-        <a href="mailto:hello@hallandhost.co.uk">hello@hallandhost.co.uk</a>
-      </div>
-    </div>
-  </footer>
-  <script type="module" src="assets/site.js?v=4"></script>
+<body>
+  <p><a href="architecture.html">How Hall &amp; Host mail works</a></p>
 </body>
 </html>

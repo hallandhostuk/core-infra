@@ -137,6 +137,7 @@ code {
   color: var(--accent);
   margin: 0 0 1rem;
 }
+h2, h3, section[id] { scroll-margin-top: 7.5rem; }
 h1, h2, h3 {
   font-family: var(--font-display);
   font-weight: 500;
@@ -435,11 +436,40 @@ td .muted { color: var(--muted); }
   .stat:nth-child(3) { border-right: 0; }
   .stat:nth-child(n+4) { border-top: 1px solid var(--line); }
 }
+/* User guide */
+.guide { display: grid; gap: 1rem; }
+.guide h2 { font-size: 1.7rem; margin-bottom: 0.4rem; }
+.guide ol, .guide ul { margin: 0.4rem 0 0; padding-left: 1.2rem; color: var(--muted); }
+.guide li { margin: 0.35rem 0; }
+.guide p { color: var(--muted); margin: 0.6rem 0 0; }
+.settings { display: grid; gap: 0.55rem; margin-top: 1rem; }
+.setting {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0.8rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.setting:last-child { border-bottom: 0; }
+.setting b { color: var(--ink); font-weight: 600; }
+.setting span { color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+.toc a {
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+.toc a:hover { border-color: var(--accent); }
+
 @media (max-width: 680px) {
+  h2, h3, section[id] { scroll-margin-top: 9.5rem; }
+  .setting { grid-template-columns: 1fr; gap: 0.15rem; }
   body { font-size: 16px; }
   .wordmark small { display: none; }
   .site-header .wrap { flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.8rem 0; }
-  .nav { width: 100%; margin-left: -0.85rem; }
+  .nav { width: 100%; flex-wrap: wrap; overflow-x: visible; }
   .hero { padding-top: 3rem; }
   .iso { grid-template-columns: 1fr; }
   .iso-stage { height: 300px; }

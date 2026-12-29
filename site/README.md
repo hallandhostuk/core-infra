@@ -1,7 +1,7 @@
-# Docs site
+# Help site
 
-Static GitHub Pages front door for hallandhost-mail-infra.
+Static help pages for people who use Hall & Host mail.
 
 Preview: `python3 -m http.server 8080 --directory site`
 
-Publish instructions: `docs/GITHUB-PAGES.md`.
+Publish later: `docs/GITHUB-PAGES.md`.

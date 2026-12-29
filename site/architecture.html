@@ -3,88 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Architecture · Hall &amp; Host mail platform</title>
+  <title>How it works · Hall &amp; Host</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="assets/site.css?v=7">
 </head>
 <body data-page="architecture">
   <header class="site-header">
     <div class="wrap">
-      <a class="wordmark" href="index.html">Hall <span class="amp">&amp;</span> Host<small>Core infra</small></a>
+      <a class="wordmark" href="index.html">Hall <span class="amp">&amp;</span> Host<small>Mail help</small></a>
       <nav class="nav" aria-label="Primary">
-        <a href="index.html" data-page="overview">Overview</a>
-        <a href="architecture.html" data-page="architecture">Architecture</a>
-        <a href="flows.html" data-page="flows">Mail flows</a>
-        <a href="operations.html" data-page="operations">Operations</a>
-        <a href="docs.html" data-page="docs">Documents</a>
+        <a href="index.html" data-page="help">Help</a>
+        <a href="guide.html" data-page="guide">Use mail</a>
+        <a href="apps.html" data-page="apps">Phone and apps</a>
+        <a href="problems.html" data-page="problems">Problems</a>
+        <a href="architecture.html" data-page="architecture">How it works</a>
       </nav>
     </div>
   </header>
 
   <main>
     <section class="page-hero wrap">
-      <p class="eyebrow">Architecture</p>
-      <h1>One server. <em>Clear</em> boundaries.</h1>
-      <p class="lede">A single OVHcloud VPS behind a tight firewall, HTTPS only through Caddy, and three sending identities that never share reputation.</p>
+      <p class="eyebrow">How it works</p>
+      <h1>One server, <em>live today</em></h1>
+      <p class="lede">Hall &amp; Host mail runs on one Bluehost server. This page is for operators. Everyday use is on the other pages.</p>
     </section>
 
     <section class="section wrap">
-      <div class="section-head reveal">
-        <p class="eyebrow">Components</p>
-        <h2>Who does what</h2>
-      </div>
       <div class="grid grid-3">
-        <article class="card reveal"><span class="tag">Mail server</span><h3>Stalwart</h3><p>MX, submission, IMAP, JMAP, CalDAV and CardDAV, admin console, apex DKIM signing.</p></article>
-        <article class="card reveal"><span class="tag">Edge</span><h3>Caddy</h3><p>Automatic TLS for <code>mail.</code>, <code>webmail.</code>, <code>admin.</code> and <code>mta-sts.</code></p></article>
-        <article class="card reveal"><span class="tag">Webmail</span><h3>Bulwark</h3><p>Browser mail client that talks to Stalwart over JMAP.</p></article>
-        <article class="card reveal"><span class="tag">Delivery</span><h3>Brevo</h3><p>Relay for staff mail, and the only sender for <code>em.</code> and <code>news.</code></p></article>
-        <article class="card reveal"><span class="tag">Backups</span><h3>Restic</h3><p>Hourly mail, nightly config, weekly integrity check, to R2 and B2.</p></article>
-        <article class="card reveal"><span class="tag">Code</span><h3>Terraform</h3><p>DNS, VPS inventory, and Stalwart objects once the provider is verified.</p></article>
+        <article class="card reveal"><span class="tag">Mail</span><h3>Stalwart</h3><p>Receives mail, stores accounts, and lets people sign in. Version 1.3.2.</p></article>
+        <article class="card reveal"><span class="tag">Webmail</span><h3>Bulwark</h3><p>The browser mailbox at webmail.hallandhost.com. Version 1.26.2.</p></article>
+        <article class="card reveal"><span class="tag">HTTPS</span><h3>Caddy</h3><p>Certificates for the mail site and webmail. Mail ports go straight to Stalwart.</p></article>
+        <article class="card reveal"><span class="tag">Sending</span><h3>Brevo</h3><p>Mail to other companies leaves through Brevo on port 587, always encrypted.</p></article>
+        <article class="card reveal"><span class="tag">Storage</span><h3>Cloudflare R2</h3><p>Message bodies live in one private bucket. Accounts stay on the server.</p></article>
+        <article class="card reveal"><span class="tag">Backup</span><h3>Nightly copy</h3><p>The database, mail bodies and webmail settings are copied to a second bucket and kept for 30 days.</p></article>
       </div>
     </section>
 
     <section class="section wrap">
       <div class="section-head reveal">
-        <p class="eyebrow">Network</p>
-        <h2>Firewall allow-list</h2>
-        <p>Everything else is dropped. SSH is limited to admin addresses.</p>
-      </div>
-      <div class="table-wrap reveal">
-        <table>
-          <thead><tr><th>Port</th><th>Purpose</th><th>Source</th></tr></thead>
-          <tbody>
-            <tr><td>22</td><td>SSH</td><td>Admin CIDRs only</td></tr>
-            <tr><td>25</td><td>SMTP inbound</td><td>Any</td></tr>
-            <tr><td>80 / 443</td><td>ACME and HTTPS</td><td>Any</td></tr>
-            <tr><td>465 / 587</td><td>Submission</td><td>Any, authentication required</td></tr>
-            <tr><td>993</td><td>IMAPS</td><td>Any, authentication required</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="section wrap">
-      <div class="section-head reveal">
-        <p class="eyebrow">DNS</p>
-        <h2>Authentication records</h2>
-        <p>DMARC starts at <code>p=none</code> and tightens once reports are clean.</p>
+        <p class="eyebrow">Path</p>
+        <h2>Where a message goes</h2>
       </div>
       <div class="diagram reveal">
         <pre class="mermaid">
           flowchart LR
-            Apex[hallandhost.co.uk] --> MX[MX mail]
-            Apex --> SPF[SPF]
-            Apex --> DKIM[Stalwart DKIM]
-            Apex --> DMARC[DMARC p=none]
-            Em[em.] --> EmAuth[Brevo SPF and DKIM]
-            News[news.] --> NewsAuth[Brevo SPF and DKIM]
-            Mail[mail.] --> PTR[PTR matches A]
+            Other[Other mail server] -->|port 25| SW[Stalwart]
+            Person[Staff] -->|webmail HTTPS| Caddy[Caddy]
+            Caddy --> BW[Bulwark]
+            BW --> SW
+            Person -->|IMAP 993| SW
+            SW -->|own domain| SW
+            SW -->|other domains| Brevo[Brevo]
+            SW --> R2[R2 mail bodies]
+            SW --> Backup[R2 backups]
         </pre>
       </div>
-      <p class="caption">Source of truth: <code>docs/ARCHITECTURE.md</code> and <code>terraform/</code>.</p>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Names</p>
+        <h2>What is live</h2>
+      </div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead><tr><th>Name</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td><code>hallandhost.com</code></td><td>Mailboxes. DNS is at Hostinger.</td></tr>
+            <tr><td><code>mail.hallandhost.com</code></td><td>Server name, certificate, and the MX target.</td></tr>
+            <tr><td><code>webmail.hallandhost.com</code></td><td>Browser mail.</td></tr>
+            <tr><td><code>hallandhost.co.uk</code></td><td>Company website. Mail for this domain is not switched on, and it is not forwarded to <code>.com</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout reveal" style="margin-top:1.2rem">
+        <b>Earlier design</b>
+        <p>This repository also contains an older OVH, Terraform and restic design. That design is not the live service. The live service is deployed from the hallandhost-mail repository.</p>
+      </div>
     </section>
   </main>
 
@@ -95,12 +93,12 @@
         <div>© 2026 Hall &amp; Host · Trading name of Hall and Host Limited · UK event marketplace</div>
       </div>
       <div class="foot-links">
+        <a href="https://webmail.hallandhost.com">Webmail</a>
         <a href="https://hallandhost.co.uk">hallandhost.co.uk</a>
-        <a href="https://github.com/hallandhostuk/core-infra">Repository</a>
-        <a href="mailto:hello@hallandhost.co.uk">hello@hallandhost.co.uk</a>
+        <a href="index.html">Mail help</a>
       </div>
     </div>
   </footer>
-  <script type="module" src="assets/site.js?v=4"></script>
+  <script type="module" src="assets/site.js?v=7"></script>
 </body>
 </html>

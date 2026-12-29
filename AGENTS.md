@@ -1,5 +1,7 @@
 # AGENTS.md — hallandhost-mail-infra
 
+Live mail for `hallandhost.com` is in the `hallandhost-mail` repository. The Terraform and restic files in this repository are the earlier design. Do not apply them, and do not change DNS, unless a human asks in that session.
+
 This repository follows the **AI-native SDLC playbook**. Agents produce artifacts. Humans own the gates.
 
 ## Loop

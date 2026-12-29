@@ -52,4 +52,6 @@ mermaid.initialize({
   flowchart: { curve: "basis", padding: 14, nodeSpacing: 42, rankSpacing: 52 },
 });
 
-await mermaid.run({ querySelector: ".mermaid" });
+if (document.querySelector(".mermaid")) {
+  await mermaid.run({ querySelector: ".mermaid" });
+}

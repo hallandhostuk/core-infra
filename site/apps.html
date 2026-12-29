@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phone and apps · Hall &amp; Host</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&amp;family=Source+Sans+3:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="assets/site.css?v=7">
+</head>
+<body data-page="apps">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">Hall <span class="amp">&amp;</span> Host<small>Mail help</small></a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html" data-page="help">Help</a>
+        <a href="guide.html" data-page="guide">Use mail</a>
+        <a href="apps.html" data-page="apps">Phone and apps</a>
+        <a href="problems.html" data-page="problems">Problems</a>
+        <a href="architecture.html" data-page="architecture">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero wrap">
+      <p class="eyebrow">Phone and apps</p>
+      <h1>Add the mailbox <em>by hand</em></h1>
+      <p class="lede">Choose IMAP, not POP. POP is not offered. Use these settings in Apple Mail, Outlook, Thunderbird, or the mail app on your phone.</p>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Incoming</p>
+        <h2>IMAP</h2>
+      </div>
+      <div class="card reveal">
+        <div class="settings">
+          <div class="setting"><b>Server</b><span><code>mail.hallandhost.com</code></span></div>
+          <div class="setting"><b>Port</b><span>993</span></div>
+          <div class="setting"><b>Security</b><span>SSL/TLS</span></div>
+          <div class="setting"><b>Username</b><span>Your full address, <code>name@hallandhost.com</code></span></div>
+          <div class="setting"><b>Password</b><span>The same password as webmail</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Outgoing</p>
+        <h2>SMTP</h2>
+      </div>
+      <div class="card reveal">
+        <div class="settings">
+          <div class="setting"><b>Server</b><span><code>mail.hallandhost.com</code></span></div>
+          <div class="setting"><b>Port</b><span>587 with STARTTLS, or 465 with SSL/TLS</span></div>
+          <div class="setting"><b>Authentication</b><span>On. Use the same full address and password</span></div>
+          <div class="setting"><b>From address</b><span>Your <code>@hallandhost.com</code> address</span></div>
+        </div>
+      </div>
+      <div class="callout reveal" style="margin-top:1.2rem">
+        <b>Certificate</b>
+        <p>The app must accept a certificate for <code>mail.hallandhost.com</code>. If it warns about the name, stop and check the server field.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div>
+        <a class="wordmark" href="https://hallandhost.co.uk">Hall <span class="amp">&amp;</span> Host</a>
+        <div>© 2026 Hall &amp; Host · Trading name of Hall and Host Limited · UK event marketplace</div>
+      </div>
+      <div class="foot-links">
+        <a href="https://webmail.hallandhost.com">Webmail</a>
+        <a href="https://hallandhost.co.uk">hallandhost.co.uk</a>
+        <a href="problems.html">Problems</a>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="assets/site.js?v=7"></script>
+</body>
+</html>

@@ -1,27 +1,24 @@
-# GitHub Pages
+# Help site
 
-The public documentation site is the static folder `site/`. It contains no secrets.
+The public help site is the static folder `site/`. It contains no secrets.
 
-## Publish
+## Current state
 
-1. Push `site/` and `.github/workflows/pages.yml` to the default branch.
-2. In the GitHub repository: **Settings → Pages**.
-3. Set **Source** to **GitHub Actions**.
-4. Run the **GitHub Pages** workflow, or push a change under `site/`.
-5. Open the URL shown on the workflow run (`github-pages` environment).
+GitHub Pages is not serving this site yet. `docs.hallandhost.co.uk` does not exist in DNS.
 
-The workflow only uploads `site/`. It does not run Terraform.
-
-## Local preview
+## Preview
 
 ```bash
 python3 -m http.server 8080 --directory site
 ```
 
-Then open `http://127.0.0.1:8080/`. Mermaid loads from the jsDelivr CDN.
+Then open `http://127.0.0.1:8080/`.
 
-## Edit rules
+## Publish later
 
-- Keep diagrams aligned with `docs/ARCHITECTURE.md`.
-- Document links in `site/docs.html` point at `hallandhostuk/core-infra`.
-- Do not add tfvars, `.env`, or backup credentials to `site/`.
+1. Push `site/` and `.github/workflows/pages.yml`.
+2. In the GitHub repository, open **Settings → Pages** and set the source to **GitHub Actions**.
+3. After the workflow succeeds, the site is at the `github.io` address for this repository.
+4. To use `docs.hallandhost.co.uk`, add that name as the custom domain in Pages, then add the DNS record Hostinger asks for. Do this only when the owner asks.
+
+Do not put passwords, vault files or backup keys in `site/`.
